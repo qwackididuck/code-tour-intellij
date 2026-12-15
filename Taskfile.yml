@@ -1,0 +1,21 @@
+version: "3"
+
+tasks:
+  run:
+    desc: Launch a sandbox IntelliJ IDEA with the plugin installed
+    cmds: [./gradlew runIde]
+  test:
+    desc: Run unit tests
+    cmds: [./gradlew test]
+  lint:
+    desc: ktlint + detekt (same checks as CI)
+    cmds: [./gradlew ktlintCheck detekt]
+  format:
+    desc: Auto-fix ktlint issues
+    cmds: [./gradlew ktlintFormat]
+  verify:
+    desc: Check plugin structure and binary compatibility with the target IDE
+    cmds: [./gradlew verifyPluginStructure verifyPlugin]
+  build:
+    desc: Build the distributable zip (build/distributions)
+    cmds: [./gradlew buildPlugin]

@@ -1,0 +1,29 @@
+<idea-plugin>
+    <id>dev.codetour</id>
+    <name>Code Tour</name>
+    <vendor>qwackididuck</vendor>
+    <description><![CDATA[
+        Record and play guided tours of a codebase. Tours are stored as <code>.tour</code> files in
+        <code>.tours/</code>, compatible with the VS Code CodeTour extension.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="dev.codetour.CodeTourStartupActivity"/>
+        <toolWindow id="Code Tour"
+                    anchor="right"
+                    icon="/icons/codeTourStep.svg"
+                    factoryClass="dev.codetour.ui.CodeTourToolWindowFactory"/>
+    </extensions>
+
+    <actions>
+        <action id="dev.codetour.AddToTour"
+                class="dev.codetour.actions.AddToTourAction"
+                text="Add to Code Tour…"
+                description="Add the current line or selection as a step of a code tour"
+                icon="/icons/codeTourStep.svg">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

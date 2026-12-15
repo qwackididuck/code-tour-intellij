@@ -1,0 +1,20 @@
+# Overrides on top of detekt's default rule set (buildUponDefaultConfig = true).
+
+complexity:
+  TooManyFunctions:
+    # TourPanel (the tool window) is the only offender: a known candidate for splitting, tracked as debt.
+    allowedFunctionsPerClass: 15
+
+empty-blocks:
+  EmptyFunctionBlock:
+    # `override fun dispose() {}` is required by Disposable and legitimately empty.
+    ignoreOverridden: true
+
+style:
+  ReturnCount:
+    # `?: return` guard clauses are idiomatic Kotlin and keep the happy path flat.
+    max: 4
+    excludeGuardClauses: true
+  StringShouldBeRawString:
+    # Noisy: flags every string containing an escape, including short messages and test fixtures.
+    active: false

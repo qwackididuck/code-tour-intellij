@@ -1,0 +1,38 @@
+{
+  "title": "How this plugin works",
+  "description": "A tour of the Code Tour plugin itself.",
+  "steps": [
+    {
+      "file": "src/main/kotlin/dev/codetour/model/Tour.kt",
+      "line": 14,
+      "title": "The model",
+      "description": "A `Tour` mirrors the VS Code **.tour** schema. Lines and columns are 1-based.\n\n## What it holds\n- a `title` and optional `description`\n- a list of `steps`\n- ~~no~~ optional `ref`\n\n| Field | Meaning |\n|---|---|\n| `file` | path relative to the project root |\n| `line` | 1-based line |\n| `pattern` | regex, used when `line` is absent |\n\n```kotlin\ndata class TourStep(var description: String = \"\")\n```\n\nNext: [step 2](#2) · see [the parser](src/main/kotlin/dev/codetour/model/TourJson.kt) · [CodeTour docs](https://github.com/microsoft/codetour)"
+    },
+    {
+      "file": "src/main/kotlin/dev/codetour/model/TourJson.kt",
+      "pattern": "fun parse",
+      "title": "Parsing",
+      "description": "This step uses a `pattern` instead of a line number, so it survives edits above it."
+    },
+    {
+      "file": "src/main/kotlin/dev/codetour/StepNavigator.kt",
+      "line": 17,
+      "description": "Opens the file at the right line and applies the optional selection.",
+      "selection": {
+        "start": {
+          "line": 17,
+          "character": 5
+        },
+        "end": {
+          "line": 17,
+          "character": 29
+        }
+      }
+    },
+    {
+      "directory": "src/main/kotlin/dev/codetour/ui",
+      "title": "The UI",
+      "description": "Directory steps select the folder in the Project view."
+    }
+  ]
+}
