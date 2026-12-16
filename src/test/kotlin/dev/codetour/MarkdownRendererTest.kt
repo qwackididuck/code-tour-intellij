@@ -20,7 +20,7 @@ class MarkdownRendererTest {
     fun `renders gfm tables and strikethrough`() {
         val html = MarkdownRenderer.toHtml("| a | b |\n|---|---|\n| 1 | 2 |\n\n~~gone~~")
         assertTrue(html.contains("<table>"))
-        assertTrue(html.contains("<del>gone</del>"))
+        assertTrue(html.contains("<s>gone</s>"))
     }
 
     @Test
@@ -41,5 +41,19 @@ class MarkdownRendererTest {
         assertTrue(MarkdownRenderer.toHtml("[x](https://example.com)").contains("href=\"https://example.com\""))
         assertTrue(MarkdownRenderer.toHtml("[x](src/Main.kt)").contains("href=\"src/Main.kt\""))
         assertTrue(MarkdownRenderer.toHtml("[step](#2)").contains("href=\"#2\""))
+    }
+
+    @Test
+    fun `strikethrough uses a tag that Swing can render`() {
+        val html = MarkdownRenderer.toHtml("~~old~~ new")
+        assertFalse(html.contains("<del>"))
+        assertTrue(html.contains("<s>old</s>"))
+    }
+
+    @Test
+    fun `a literal del tag typed by the author stays escaped text`() {
+        val html = MarkdownRenderer.toHtml("<del>x</del>")
+        assertFalse(html.contains("<s>"))
+        assertTrue(html.contains("&lt;del&gt;"))
     }
 }
