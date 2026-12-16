@@ -180,7 +180,7 @@ private class AddGutterIcon(
 
     override fun getIcon(): Icon = CodeTourIcons.Add
 
-    override fun getTooltipText() = "Add to Code Tour…"
+    override fun getTooltipText() = CodeTourBundle.message("gutter.add.tooltip")
 
     override fun getAlignment(): Alignment = Alignment.LEFT
 
@@ -201,9 +201,18 @@ private class StepGutterIcon(private val project: Project, private val loaded: L
     override fun getIcon(): Icon = CodeTourIcons.Step
 
     override fun getTooltipText(): String {
-        val title = loaded.tour?.steps?.getOrNull(index)?.title
-        return "Code Tour \"${StringUtil.escapeXmlEntities(loaded.title)}\" — step ${index + 1}" +
-            (title?.let { ": $it" } ?: "")
+        val tourTitle = StringUtil.escapeXmlEntities(loaded.title)
+        val stepTitle = loaded.tour?.steps?.getOrNull(index)?.title
+        return if (stepTitle == null) {
+            CodeTourBundle.message("gutter.step.tooltip", tourTitle, index + 1)
+        } else {
+            CodeTourBundle.message(
+                "gutter.step.tooltip.titled",
+                tourTitle,
+                index + 1,
+                StringUtil.escapeXmlEntities(stepTitle),
+            )
+        }
     }
 
     override fun getAlignment(): Alignment = Alignment.LEFT

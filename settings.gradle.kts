@@ -1,6 +1,6 @@
 import org.jetbrains.intellij.platform.gradle.extensions.intellijPlatform
 
-rootProject.name = "code-tour"
+rootProject.name = "code-tour-studio"
 
 pluginManagement {
     plugins {

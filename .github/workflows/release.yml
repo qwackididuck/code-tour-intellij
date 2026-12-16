@@ -2,7 +2,8 @@ name: Release
 
 # On every push to main: work out the next version from the conventional commits since the last tag
 # (feat -> minor, fix/perf -> patch, breaking -> major). If one is warranted, build with that version,
-# then create the vX.Y.Z tag and the GitHub Release with the plugin zip attached.
+# then create the vX.Y.Z tag and the GitHub Release with the plugin zip attached, and publish to the
+# JetBrains Marketplace when a PUBLISH_TOKEN secret exists.
 # Commits of type ci/chore/docs/test/refactor/build/style alone do not release anything.
 on:
   push:
@@ -45,13 +46,41 @@ jobs:
         if: steps.version.outputs.version != ''
         run: ./gradlew ktlintCheck detekt test verifyPluginStructure buildPlugin -PpluginVersion=${{ steps.version.outputs.version }}
 
+      # Skipped automatically when the signing secrets are not configured (see docs/publishing.md).
+      - name: Sign plugin
+        if: steps.version.outputs.version != ''
+        env:
+          CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
+        run: ./gradlew signPlugin -PpluginVersion=${{ steps.version.outputs.version }}
+
       - name: Create tag and GitHub Release
         if: steps.version.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v$VERSION" build/distributions/*.zip \
+          # Attach the signed zip when signing ran, the plain one otherwise (never both).
+          shopt -s nullglob
+          assets=(build/distributions/*-signed.zip)
+          if [ ${#assets[@]} -eq 0 ]; then assets=(build/distributions/*.zip); fi
+          gh release create "v$VERSION" "${assets[@]}" \
             --target "$GITHUB_SHA" \
             --title "v$VERSION" \
             --generate-notes
+
+      # Only once the plugin exists on the Marketplace: the very first upload must be done by hand.
+      - name: Publish to JetBrains Marketplace
+        if: steps.version.outputs.version != ''
+        env:
+          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+          CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$PUBLISH_TOKEN" ]; then
+            echo "PUBLISH_TOKEN is not set: Marketplace publication skipped."
+            exit 0
+          fi
+          ./gradlew publishPlugin -PpluginVersion=${{ steps.version.outputs.version }}

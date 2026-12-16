@@ -22,4 +22,8 @@ object MarkdownRenderer {
         .build()
 
     fun toHtml(markdown: String): String = renderer.render(parser.parse(markdown))
+        // Swing's HTML 3.2 engine ignores <del> (GFM strikethrough) but renders <s>.
+        // Literal "<del>" typed by an author is already escaped by the renderer, so this cannot touch it.
+        .replace("<del>", "<s>")
+        .replace("</del>", "</s>")
 }
