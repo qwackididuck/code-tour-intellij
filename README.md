@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/icons/codeTourStep.svg" alt="Code Tour flag" width="72" height="72">
 
-# Code Tour for IntelliJ
+# Code Tour Studio
 
 **Record and replay guided tours of a codebase, right inside your IDE.**
 
@@ -48,7 +48,7 @@ between IDEs can share the same tours.
 Not on the JetBrains Marketplace yet. Build the zip and install it from disk:
 
 ```sh
-task build        # → build/distributions/code-tour-*.zip
+task build        # → build/distributions/code-tour-studio-*.zip
 ```
 
 Then **Settings → Plugins → ⚙ → Install Plugin from Disk…**
@@ -107,11 +107,12 @@ Fully automated on every push to `main`, driven by [conventional commits](https:
 | only `ci`, `chore`, `docs`, `test`, `refactor`, `build`, `style` | no release |
 
 When a release is warranted, CI lints, tests and builds the plugin with that version, then creates the
-`vX.Y.Z` tag and a GitHub Release with `code-tour-X.Y.Z.zip` attached and generated release notes.
+`vX.Y.Z` tag and a GitHub Release with `code-tour-studio-X.Y.Z.zip` attached and generated release notes.
 `pluginVersion` in `gradle.properties` is only a placeholder for local builds.
 The version logic lives in [`.github/scripts/next-version.sh`](.github/scripts/next-version.sh) and is tested.
 
-Marketplace publishing is not wired up.
+If the `PUBLISH_TOKEN` secret exists, the same workflow also signs and publishes the plugin to the
+JetBrains Marketplace. The first upload must be done by hand: see [docs/publishing.md](docs/publishing.md).
 
 <details>
 <summary>Project layout</summary>

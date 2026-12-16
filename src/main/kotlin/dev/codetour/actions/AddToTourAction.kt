@@ -21,6 +21,7 @@ import com.intellij.ui.components.JBTextArea
 import com.intellij.ui.components.JBTextField
 import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.util.ui.FormBuilder
+import dev.codetour.CodeTourBundle
 import dev.codetour.LoadedTour
 import dev.codetour.TourService
 import dev.codetour.model.Position
@@ -63,7 +64,12 @@ object AddStepFlow {
     fun start(project: Project, editor: Editor, file: VirtualFile, line: Int, selection: Pair<Int, Int>?) {
         val service = project.service<TourService>()
         val path = service.relativePath(file)
-            ?: return Messages.showErrorDialog(project, "This file is outside the project root.", "Code Tour").let {}
+            ?: return Messages.showErrorDialog(
+                project,
+                CodeTourBundle.message("add.outside.project"),
+                CodeTourBundle.message("plugin.title"),
+            ).let {
+            }
 
         // Capture the location now: the editor state may change while the dialog is open.
         val doc = editor.document
@@ -103,13 +109,13 @@ private class AddStepDialog(project: Project, private val tours: List<LoadedTour
     private val newTourItem = null // sentinel: combo entry meaning "new tour"
     private val combo = ComboBox<LoadedTour?>((tours + newTourItem).toTypedArray())
     private val newTitle = JBTextField()
-    private val newTitleLabel = JBLabel("New tour title:")
+    private val newTitleLabel = JBLabel(CodeTourBundle.message("add.dialog.new.title.label"))
     private val titleField = JBTextField()
     private val descArea = JBTextArea(6, 50)
 
     init {
-        title = "Add to Code Tour"
-        combo.renderer = textListCellRenderer { it?.title ?: "New tour…" }
+        title = CodeTourBundle.message("add.dialog.title")
+        combo.renderer = textListCellRenderer { it?.title ?: CodeTourBundle.message("add.dialog.new.tour") }
         if (tours.isEmpty()) combo.selectedItem = null
         updateNewTourVisibility()
         combo.addActionListener {
@@ -120,7 +126,7 @@ private class AddStepDialog(project: Project, private val tours: List<LoadedTour
         init()
     }
 
-    /** The title field only matters when the "New tour…" entry is selected. */
+    /** The title field only matters when the CodeTourBundle.message("add.dialog.new.tour") entry is selected. */
     private fun updateNewTourVisibility() {
         val isNew = combo.selectedItem == null
         newTitle.isVisible = isNew
@@ -133,18 +139,21 @@ private class AddStepDialog(project: Project, private val tours: List<LoadedTour
     val description: String get() = descArea.text.trim()
 
     override fun createCenterPanel(): JComponent = FormBuilder.createFormBuilder()
-        .addLabeledComponent("Tour:", combo)
+        .addLabeledComponent(CodeTourBundle.message("add.dialog.tour.label"), combo)
         .addLabeledComponent(newTitleLabel, newTitle)
-        .addLabeledComponent("Step title (optional):", titleField)
-        .addLabeledComponentFillVertically("Description:", JBScrollPane(descArea))
+        .addLabeledComponent(CodeTourBundle.message("add.dialog.step.title.label"), titleField)
+        .addLabeledComponentFillVertically(CodeTourBundle.message("dialog.description.label"), JBScrollPane(descArea))
         .panel
 
     override fun doValidate() = when {
         combo.selectedItem == null && newTitle.text.isBlank() -> com.intellij.openapi.ui.ValidationInfo(
-            "Enter a title for the new tour",
+            CodeTourBundle.message("add.dialog.new.title.required"),
             newTitle,
         )
-        description.isEmpty() -> com.intellij.openapi.ui.ValidationInfo("Description is required", descArea)
+        description.isEmpty() -> com.intellij.openapi.ui.ValidationInfo(
+            CodeTourBundle.message("dialog.description.required"),
+            descArea,
+        )
         else -> null
     }
 }
