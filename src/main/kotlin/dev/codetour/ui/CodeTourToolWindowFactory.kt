@@ -4,7 +4,7 @@ import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
@@ -282,7 +282,7 @@ private class TourPanel(private val project: Project, parent: Disposable) : JPan
                 val root = project.guessProjectDir() ?: return
                 val file = root.findFileByRelativePath(href.substringBefore('#')) ?: return
                 if (!file.isDirectory && VfsUtilCore.isAncestor(root, file, true)) {
-                    FileEditorManager.getInstance(project).openFile(file, true)
+                    OpenFileDescriptor(project, file).navigate(true)
                 }
             }
         }

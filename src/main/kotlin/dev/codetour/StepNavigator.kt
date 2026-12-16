@@ -5,6 +5,7 @@ import com.intellij.openapi.editor.Document
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
+import com.intellij.openapi.fileEditor.TextEditor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
@@ -22,8 +23,9 @@ object StepNavigator {
 
         val document = FileDocumentManager.getInstance().getDocument(target)
         val line = lineFor(step, document)
-        val editor = FileEditorManager.getInstance(project)
-            .openTextEditor(OpenFileDescriptor(project, target, line - 1, 0), true)
+        // navigate() opens the file and places the caret; unlike FileEditorManager.openTextEditor it is not deprecated.
+        OpenFileDescriptor(project, target, line - 1, 0).navigate(true)
+        val editor = (FileEditorManager.getInstance(project).getSelectedEditor(target) as? TextEditor)?.editor
             ?: return
 
         val selection = step.selection
