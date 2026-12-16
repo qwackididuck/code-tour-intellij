@@ -7,9 +7,7 @@
 **Record and replay guided tours of a codebase, right inside your IDE.**
 
 [![Build](https://github.com/qwackididuck/code-tour-intellij/actions/workflows/build.yml/badge.svg)](https://github.com/qwackididuck/code-tour-intellij/actions/workflows/build.yml)
-<!-- x-release-please-start-version -->
-[![Version](https://img.shields.io/badge/version-0.1.0-3574F0)](gradle.properties)
-<!-- x-release-please-end -->
+[![Release](https://img.shields.io/github/v/release/qwackididuck/code-tour-intellij?color=3574F0)](https://github.com/qwackididuck/code-tour-intellij/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ%20IDEA-2026.3%2B-000000?logo=intellijidea&logoColor=white)](https://www.jetbrains.com/idea/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
@@ -99,13 +97,19 @@ task build    # distributable zip
 
 ### Releasing
 
-Fully automated from [conventional commits](https://www.conventionalcommits.org/) on `main`
-(`feat:` → minor, `fix:` → patch, `feat!:` / `BREAKING CHANGE` → major, while `0.x` breaking changes bump minor):
+Fully automated on every push to `main`, driven by [conventional commits](https://www.conventionalcommits.org/):
 
-1. Merge work into `main`. [release-please](https://github.com/googleapis/release-please) opens (and keeps
-   updating) a **release PR** with the version bump and `CHANGELOG.md`.
-2. Merge that PR: it tags `vX.Y.Z` and creates the GitHub Release.
-3. CI lints, tests and builds the plugin, then attaches `code-tour-X.Y.Z.zip` to the release.
+| Commits since the last release | Result |
+|---|---|
+| `feat:` | minor bump (`0.1.0` to `0.2.0`) |
+| `fix:` / `perf:` | patch bump (`0.1.0` to `0.1.1`) |
+| `feat!:` / `BREAKING CHANGE:` | major bump (minor while still `0.x`) |
+| only `ci`, `chore`, `docs`, `test`, `refactor`, `build`, `style` | no release |
+
+When a release is warranted, CI lints, tests and builds the plugin with that version, then creates the
+`vX.Y.Z` tag and a GitHub Release with `code-tour-X.Y.Z.zip` attached and generated release notes.
+`pluginVersion` in `gradle.properties` is only a placeholder for local builds.
+The version logic lives in [`.github/scripts/next-version.sh`](.github/scripts/next-version.sh) and is tested.
 
 Marketplace publishing is not wired up.
 
