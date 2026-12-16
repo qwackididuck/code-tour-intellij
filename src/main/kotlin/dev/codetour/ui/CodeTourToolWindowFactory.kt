@@ -30,6 +30,7 @@ import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.util.ui.FormBuilder
 import com.intellij.util.ui.HTMLEditorKitBuilder
 import com.intellij.util.ui.JBUI
+import dev.codetour.CodeTourBundle
 import dev.codetour.LoadedTour
 import dev.codetour.MarkdownRenderer
 import dev.codetour.StepNavigator
@@ -62,7 +63,7 @@ private class EditStepDialog(project: Project, step: TourStep) : DialogWrapper(p
     private val descArea = JBTextArea(step.description, 8, 50)
 
     init {
-        title = "Edit Step"
+        title = CodeTourBundle.message("edit.dialog.title")
         init()
     }
 
@@ -70,11 +71,18 @@ private class EditStepDialog(project: Project, step: TourStep) : DialogWrapper(p
     val description: String get() = descArea.text.trim()
 
     override fun createCenterPanel(): JComponent = FormBuilder.createFormBuilder()
-        .addLabeledComponent("Title:", titleField)
-        .addLabeledComponentFillVertically("Description:", JBScrollPane(descArea))
+        .addLabeledComponent(CodeTourBundle.message("edit.dialog.step.title.label"), titleField)
+        .addLabeledComponentFillVertically(CodeTourBundle.message("dialog.description.label"), JBScrollPane(descArea))
         .panel
 
-    override fun doValidate() = if (description.isEmpty()) ValidationInfo("Description is required", descArea) else null
+    override fun doValidate() = if (description.isEmpty()) {
+        ValidationInfo(
+            CodeTourBundle.message("dialog.description.required"),
+            descArea,
+        )
+    } else {
+        null
+    }
 }
 
 /** Tour picker + current step description + previous/next buttons. */
@@ -98,14 +106,14 @@ private class TourPanel(private val project: Project, parent: Disposable) : JPan
             addRule("th { text-align: left; }")
         }
     }
-    private val prev = JButton("Previous")
-    private val next = JButton("Next")
-    private val renameTourBtn = JButton("Rename tour…")
-    private val deleteTourBtn = JButton("Delete tour")
-    private val editBtn = JButton("Edit step")
-    private val deleteBtn = JButton("Delete step")
-    private val upBtn = JButton("Move up")
-    private val downBtn = JButton("Move down")
+    private val prev = JButton(CodeTourBundle.message("panel.previous"))
+    private val next = JButton(CodeTourBundle.message("panel.next"))
+    private val renameTourBtn = JButton(CodeTourBundle.message("panel.tour.rename"))
+    private val deleteTourBtn = JButton(CodeTourBundle.message("panel.tour.delete"))
+    private val editBtn = JButton(CodeTourBundle.message("panel.step.edit"))
+    private val deleteBtn = JButton(CodeTourBundle.message("panel.step.delete"))
+    private val upBtn = JButton(CodeTourBundle.message("panel.step.up"))
+    private val downBtn = JButton(CodeTourBundle.message("panel.step.down"))
 
     private var stepIndex = 0
 
@@ -133,8 +141,8 @@ private class TourPanel(private val project: Project, parent: Disposable) : JPan
         val tour = loaded.tour ?: return
         val newTitle = Messages.showInputDialog(
             project,
-            "Tour title:",
-            "Rename Code Tour",
+            CodeTourBundle.message("rename.prompt"),
+            CodeTourBundle.message("rename.title"),
             null,
             tour.title,
             object : InputValidator {
@@ -151,11 +159,15 @@ private class TourPanel(private val project: Project, parent: Disposable) : JPan
     private fun deleteTour() {
         val loaded = tourCombo.selectedItem as? LoadedTour ?: return
         val steps = loaded.tour?.steps?.size
-        val detail = if (steps != null) " and its $steps step(s)" else ""
+        val message = if (steps != null) {
+            CodeTourBundle.message("delete.tour.message.steps", loaded.title, loaded.file.name, steps)
+        } else {
+            CodeTourBundle.message("delete.tour.message", loaded.title, loaded.file.name)
+        }
         val answer = Messages.showYesNoDialog(
             project,
-            "Delete tour \"${loaded.title}\"$detail?\n\n${loaded.file.name} will be removed from disk.",
-            "Delete Code Tour",
+            message,
+            CodeTourBundle.message("delete.tour.title"),
             Messages.getWarningIcon(),
         )
         if (answer != Messages.YES) return
@@ -175,11 +187,13 @@ private class TourPanel(private val project: Project, parent: Disposable) : JPan
     }
 
     private fun deleteStep() {
-        if (Messages.showYesNoDialog(project, "Delete this step?", "Code Tour", Messages.getQuestionIcon()) !=
-            Messages.YES
-        ) {
-            return
-        }
+        val answer = Messages.showYesNoDialog(
+            project,
+            CodeTourBundle.message("delete.step.message"),
+            CodeTourBundle.message("plugin.title"),
+            Messages.getQuestionIcon(),
+        )
+        if (answer != Messages.YES) return
         modifySteps { it.removeAt(stepIndex) }
     }
 
@@ -288,9 +302,11 @@ private class TourPanel(private val project: Project, parent: Disposable) : JPan
         val tour = loaded?.tour
         val step = tour?.steps?.getOrNull(stepIndex)
         stepView.text = when {
-            loaded == null -> html("<i>No tour found. Create a <code>.tours/*.tour</code> file.</i>")
-            tour == null -> html("<b>Invalid tour:</b> ${StringUtil.escapeXmlEntities(loaded.error.orEmpty())}")
-            step == null -> html("<i>This tour has no steps.</i>")
+            loaded == null -> html(CodeTourBundle.message("panel.empty"))
+            tour == null -> html(
+                CodeTourBundle.message("panel.invalid", StringUtil.escapeXmlEntities(loaded.error.orEmpty())),
+            )
+            step == null -> html(CodeTourBundle.message("panel.no.steps"))
             else -> html(
                 (step.title?.let { "<h3>${StringUtil.escapeXmlEntities(it)}</h3>" } ?: "") +
                     MarkdownRenderer.toHtml(step.description),

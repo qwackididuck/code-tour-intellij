@@ -97,14 +97,16 @@ class TourService(private val project: Project) : Disposable {
 
     /** Writes [tour] to [file] in a write command (undoable). Call on the EDT. */
     fun save(file: VirtualFile, tour: Tour) {
-        WriteCommandAction.runWriteCommandAction(project, "Save Code Tour", null, {
+        WriteCommandAction.runWriteCommandAction(project, CodeTourBundle.message("command.save"), null, {
             VfsUtil.saveText(file, TourJson.serialize(tour))
         })
     }
 
     /** Deletes the `.tour` file. Call on the EDT. */
     fun delete(file: VirtualFile) {
-        WriteCommandAction.runWriteCommandAction(project, "Delete Code Tour", null, { file.delete(this) })
+        WriteCommandAction.runWriteCommandAction(project, CodeTourBundle.message("command.delete"), null, {
+            file.delete(this)
+        })
     }
 
     /** Creates `.tours/<slug>.tour` for a new empty tour. Call on the EDT. */
@@ -112,7 +114,7 @@ class TourService(private val project: Project) : Disposable {
         val root = project.guessProjectDir() ?: error("Project has no base directory")
         val tour = Tour(title = title)
         var created: VirtualFile? = null
-        WriteCommandAction.runWriteCommandAction(project, "Create Code Tour", null, {
+        WriteCommandAction.runWriteCommandAction(project, CodeTourBundle.message("command.create"), null, {
             val dir = root.findChild(".tours") ?: root.createChildDirectory(this, ".tours")
             val base = slug(title)
             var name = "$base.tour"
